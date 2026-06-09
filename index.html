@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مولد مفاتيح وايرجارد العشوائية</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tweetnacl/1.0.3/nacl-fast.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #121212;
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background-color: #1e1e1e;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+        }
+        button {
+            background-color: #00cc66;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+            margin-bottom: 20px;
+        }
+        button:hover {
+            background-color: #009952;
+        }
+        .field {
+            margin-bottom: 15px;
+            text-align: right;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #aaa;
+            font-size: 14px;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            background-color: #2a2a2a;
+            border: 1px solid #444;
+            border-radius: 5px;
+            color: #fff;
+            font-family: monospace;
+            font-size: 14px;
+            box-sizing: border-box;
+            direction: ltr; /* يجعل النص الإنجليزي يظهر من اليسار لليمين داخل حقل الإدخال */
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>مولد مفاتيح WireGuard</h2>
+    <p style="color: #888; font-size: 14px;">يتم توليد المفاتيح عشوائياً داخل متصفحك مباشرةً.</p>
+    
+    <button onclick="generateWireGuardKeys()">توليد مفاتيح جديدة ⚡</button>
+
+    <div class="field">
+        <label>المفتاح الخاص (Private Key):</label>
+        <input type="text" id="privateKey" readonly placeholder="اضغط على الزر للتوليد...">
+    </div>
+
+    <div class="field">
+        <label>المفتاح العام (Public Key):</label>
+        <input type="text" id="publicKey" readonly placeholder="اضغط على الزر للتوليد...">
+    </div>
+</div>
+
+<script>
+    // دالة محسّنة لتحويل مصفوفة رقمية إلى صيغة Base64
+    function bufferToBase64(buffer) {
+        let binary = '';
+        buffer.forEach(byte => binary += String.fromCharCode(byte));
+        return btoa(binary);
+    }
+
+    function generateWireGuardKeys() {
+        try {
+            // 1. توليد زوج مفاتيح عشوائي باستخدام مكتبة NaCl
+            const keyPair = nacl.box.keyPair();
+
+            // 2. تحويل المفاتيح من Uint8Array إلى صيغة Base64 النصية
+            const privKeyBase64 = bufferToBase64(keyPair.secretKey);
+            const pubKeyBase64 = bufferToBase64(keyPair.publicKey);
+
+            // 3. عرض المفاتيح في خانات الإدخال
+            document.getElementById('privateKey').value = privKeyBase64;
+            document.getElementById('publicKey').value = pubKeyBase64;
+        } catch (error) {
+            alert("حدث خطأ أثناء توليد المفاتيح: " + error.message);
+        }
+    }
+</script>
+
+</body>
+</html>
